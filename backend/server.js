@@ -45,6 +45,13 @@ app.get('/api/health', (req, res) => {
     timestamp: new Date().toISOString(),
   });
 });
+// Home route
+app.get('/', (req, res) => {
+  res.status(200).json({
+    success: true,
+    message: 'Welcome to Task Assignment Management System API'
+  });
+});
 
 // API routes
 app.use('/api/auth', authRoutes);
