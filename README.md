@@ -80,5 +80,6 @@ Environment variables (backend): `PORT`, `MONGO_URI`, `JWT_SECRET`, `JWT_EXPIRES
 
 ## Live Links
 - Frontend: `<add your live frontend URL>`
-- Backend: `<add your live backend URL>`
-- Admin demo login: `<add admin email / password>`
+- Backend: `https://github.com/mukundamadhu5-bot/Task-Assignment-Management-System`
+- Admin email demo login: `admin@company.com`
+- Admin email demo login: `12345`
