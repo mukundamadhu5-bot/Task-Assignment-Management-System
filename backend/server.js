@@ -1,13 +1,13 @@
 
-
 require('dotenv').config();
 
 const express = require('express');
 const cors = require('cors');
 const connectDB = require('./config/db');
 
+// Validate environment variables
 if (!process.env.JWT_SECRET || !process.env.MONGO_URI) {
-  console.error('Missing JWT_SECRET or MONGO_URI');
+  console.error('Missing JWT_SECRET or MONGO_URI in environment variables');
   process.exit(1);
 }
 
@@ -38,22 +38,22 @@ app.use(cors({
 
 // Middleware
 app.use(express.json());
+app.use(express.urlencoded({ extended: true }));
 
-// Root API route
+// Health check route
 app.get('/', (req, res) => {
   res.status(200).json({
     success: true,
     status: 'ok',
-    service: 'Training Enrollment API'
+    service: 'Task Assignment Management System API'
   });
 });
 
 // API routes
 app.use('/api/auth', require('./routes/auth'));
-app.use('/api/trainings', require('./routes/trainings'));
-app.use('/api/enrollments', require('./routes/enrollments'));
+app.use('/api/announcements', require('./routes/announcements'));
 
-// Handle unknown routes
+// 404 handler
 app.use((req, res) => {
   res.status(404).json({
     success: false,
@@ -63,7 +63,7 @@ app.use((req, res) => {
 
 // Error handler
 app.use((err, req, res, next) => {
-  console.error(err);
+  console.error('Server error:', err);
 
   if (err.message === 'Not allowed by CORS') {
     return res.status(403).json({
@@ -83,7 +83,7 @@ const PORT = process.env.PORT || 5000;
 
 connectDB(process.env.MONGO_URI)
   .then(() => {
-    app.listen(PORT, () => {
+    app.listen(PORT, '0.0.0.0', () => {
       console.log(`Server running on port ${PORT}`);
     });
   })
@@ -91,4 +91,5 @@ connectDB(process.env.MONGO_URI)
     console.error('MongoDB connection failed:', error);
     process.exit(1);
   });
+
 
