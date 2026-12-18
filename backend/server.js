@@ -4,7 +4,7 @@ require('dotenv').config();
 
 const express = require('express');
 const cors = require('cors');
-const connectDB = require('./config/db');
+const connectDB = require('./src/config/db');
 
 if (!process.env.JWT_SECRET || !process.env.MONGO_URI) {
   console.error('Missing JWT_SECRET or MONGO_URI');
@@ -49,9 +49,9 @@ app.get('/', (req, res) => {
 });
 
 // API routes
-app.use('/api/auth', require('./routes/auth'));
-app.use('/api/trainings', require('./routes/trainings'));
-app.use('/api/enrollments', require('./routes/enrollments'));
+app.use('/api/auth', require('./src/routes/auth'));
+app.use('/api/trainings', require('./src/routes/trainings'));
+app.use('/api/enrollments', require('./src/routes/enrollments'));
 
 // Handle unknown routes
 app.use((req, res) => {
