@@ -20,12 +20,10 @@ const allowedOrigins = [
 
 app.use(cors({
   origin: (origin, callback) => {
-    // Allow requests without an Origin header, such as direct API clients.
     if (!origin || allowedOrigins.includes(origin)) {
       return callback(null, true);
     }
 
-    console.error('Blocked by CORS:', origin);
     return callback(new Error('Not allowed by CORS'));
   },
   credentials: true
@@ -42,8 +40,13 @@ app.get('/', (req, res) => {
   });
 });
 
+// Existing routes
 app.use('/api/auth', require('./routes/auth'));
 app.use('/api/announcements', require('./routes/announcements'));
+
+// New TaskFlow routes
+app.use('/api/tasks', require('./routes/tasks'));
+app.use('/api/users', require('./routes/users'));
 
 app.use((req, res) => {
   res.status(404).json({
