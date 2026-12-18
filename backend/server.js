@@ -49,9 +49,9 @@ app.get('/', (req, res) => {
 });
 
 // API routes
-app.use('/api/auth', require('./src/routes/auth'));
-app.use('/api/trainings', require('./src/routes/trainings'));
-app.use('/api/enrollments', require('./src/routes/enrollments'));
+app.use('/api/auth', require('./routes/auth'));
+app.use('/api/trainings', require('./routes/trainings'));
+app.use('/api/enrollments', require('./routes/enrollments'));
 
 // Handle unknown routes
 app.use((req, res) => {
