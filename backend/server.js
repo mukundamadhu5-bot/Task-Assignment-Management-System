@@ -1,9 +1,10 @@
 
+
 require('dotenv').config();
 
 const express = require('express');
 const cors = require('cors');
-const connectDB = require('./src/config/db');
+const connectDB = require('./config/db');
 
 if (!process.env.JWT_SECRET || !process.env.MONGO_URI) {
   console.error('Missing JWT_SECRET or MONGO_URI');
@@ -12,11 +13,13 @@ if (!process.env.JWT_SECRET || !process.env.MONGO_URI) {
 
 const app = express();
 
+// Allowed frontend origins
 const allowedOrigins = [
   'http://localhost:5173',
   'https://task-assignment-management-system.vercel.app'
 ];
 
+// CORS configuration
 app.use(cors({
   origin: (origin, callback) => {
     if (
@@ -33,8 +36,10 @@ app.use(cors({
   credentials: true
 }));
 
+// Middleware
 app.use(express.json());
 
+// Root API route
 app.get('/', (req, res) => {
   res.status(200).json({
     success: true,
@@ -43,10 +48,12 @@ app.get('/', (req, res) => {
   });
 });
 
-app.use('/api/auth', require('./src/routes/auth'));
-app.use('/api/trainings', require('./src/routes/trainings'));
-app.use('/api/enrollments', require('./src/routes/enrollments'));
+// API routes
+app.use('/api/auth', require('./routes/auth'));
+app.use('/api/trainings', require('./routes/trainings'));
+app.use('/api/enrollments', require('./routes/enrollments'));
 
+// Handle unknown routes
 app.use((req, res) => {
   res.status(404).json({
     success: false,
@@ -54,6 +61,7 @@ app.use((req, res) => {
   });
 });
 
+// Error handler
 app.use((err, req, res, next) => {
   console.error(err);
 
@@ -70,6 +78,7 @@ app.use((err, req, res, next) => {
   });
 });
 
+// Start server after MongoDB connection
 const PORT = process.env.PORT || 5000;
 
 connectDB(process.env.MONGO_URI)
@@ -82,5 +91,4 @@ connectDB(process.env.MONGO_URI)
     console.error('MongoDB connection failed:', error);
     process.exit(1);
   });
-
 
