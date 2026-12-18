@@ -5,28 +5,23 @@ const express = require('express');
 const cors = require('cors');
 const connectDB = require('./config/db');
 
-// Validate environment variables
 if (!process.env.JWT_SECRET || !process.env.MONGO_URI) {
-  console.error('Missing JWT_SECRET or MONGO_URI in environment variables');
+  console.error('Missing JWT_SECRET or MONGO_URI');
   process.exit(1);
 }
 
 const app = express();
 
-// Allowed frontend origins
 const allowedOrigins = [
   'http://localhost:5173',
-  'https://task-assignment-management-system.vercel.app'
+  'https://task-assignment-management-system.vercel.app',
+  'https://task-assignment-frontend-ruby.vercel.app'
 ];
 
-// CORS configuration
 app.use(cors({
   origin: (origin, callback) => {
-    if (
-      !origin ||
-      allowedOrigins.includes(origin) ||
-      /^https:\/\/task-assignment-management-system-[a-z0-9-]+-mukundamadhu5-bot\.vercel\.app$/.test(origin)
-    ) {
+    // Allow requests without an Origin header, such as direct API clients.
+    if (!origin || allowedOrigins.includes(origin)) {
       return callback(null, true);
     }
 
@@ -36,11 +31,9 @@ app.use(cors({
   credentials: true
 }));
 
-// Middleware
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
-// Health check route
 app.get('/', (req, res) => {
   res.status(200).json({
     success: true,
@@ -49,11 +42,9 @@ app.get('/', (req, res) => {
   });
 });
 
-// API routes
 app.use('/api/auth', require('./routes/auth'));
 app.use('/api/announcements', require('./routes/announcements'));
 
-// 404 handler
 app.use((req, res) => {
   res.status(404).json({
     success: false,
@@ -61,7 +52,6 @@ app.use((req, res) => {
   });
 });
 
-// Error handler
 app.use((err, req, res, next) => {
   console.error('Server error:', err);
 
@@ -78,7 +68,6 @@ app.use((err, req, res, next) => {
   });
 });
 
-// Start server after MongoDB connection
 const PORT = process.env.PORT || 5000;
 
 connectDB(process.env.MONGO_URI)
@@ -91,5 +80,3 @@ connectDB(process.env.MONGO_URI)
     console.error('MongoDB connection failed:', error);
     process.exit(1);
   });
-
-
