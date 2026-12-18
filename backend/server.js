@@ -6,70 +6,70 @@ const cors = require('cors');
 const connectDB = require('./src/config/db');
 
 if (!process.env.JWT_SECRET || !process.env.MONGO_URI) {
-  console.error('Missing JWT_SECRET or MONGO_URI in environment variables');
+  console.error('Missing JWT_SECRET or MONGO_URI');
   process.exit(1);
 }
 
 const app = express();
 
-// Allowed frontend domains
 const allowedOrigins = [
   'http://localhost:5173',
   'https://task-assignment-management-system.vercel.app'
 ];
 
-// CORS configuration
 app.use(cors({
-  origin: function (origin, callback) {
-    if (!origin || allowedOrigins.includes(origin)) {
+  origin: (origin, callback) => {
+    if (
+      !origin ||
+      allowedOrigins.includes(origin) ||
+      /^https:\/\/task-assignment-management-system-[a-z0-9-]+-mukundamadhu5-bot\.vercel\.app$/.test(origin)
+    ) {
       return callback(null, true);
     }
 
-    console.error('Not allowed by CORS:', origin);
+    console.error('Blocked by CORS:', origin);
     return callback(new Error('Not allowed by CORS'));
   },
   credentials: true
 }));
 
-// JSON middleware
 app.use(express.json());
 
-// Backend health check
 app.get('/', (req, res) => {
-  res.json({
+  res.status(200).json({
+    success: true,
     status: 'ok',
     service: 'Training Enrollment API'
   });
 });
 
-// API routes
 app.use('/api/auth', require('./src/routes/auth'));
 app.use('/api/trainings', require('./src/routes/trainings'));
 app.use('/api/enrollments', require('./src/routes/enrollments'));
 
-// 404 handler
 app.use((req, res) => {
   res.status(404).json({
-    message: 'Route not found'
+    success: false,
+    message: `Route not found: ${req.method} ${req.path}`
   });
 });
 
-// Error handler
 app.use((err, req, res, next) => {
   console.error(err);
 
   if (err.message === 'Not allowed by CORS') {
     return res.status(403).json({
+      success: false,
       message: 'Origin not allowed by CORS'
     });
   }
 
   res.status(500).json({
+    success: false,
     message: 'Internal server error'
   });
 });
 
-// Start server
 const PORT = process.env.PORT || 5000;
 
 connectDB(process.env.MONGO_URI)
@@ -82,4 +82,5 @@ connectDB(process.env.MONGO_URI)
     console.error('MongoDB connection failed:', error);
     process.exit(1);
   });
+
 
